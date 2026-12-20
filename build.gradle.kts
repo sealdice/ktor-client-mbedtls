@@ -100,8 +100,11 @@ abstract class CompileTransport : DefaultTask() {
         val objects = files.map { file ->
             val obj = temporaryDir.resolve("${file.nameWithoutExtension}.o")
             exec.exec {
-                commandLine(clang.get().asFile, "-c", file, "-o", obj, "-std=c11", "-O2", "-fPIC",
-                    "-D_POSIX_C_SOURCE=200809L", "-I$root/include", "-I$root/library")
+                // Keep __FILE__ in mbedTLS diagnostics independent of the checkout location.
+                val headers = root.relativeTo(file.parentFile)
+                workingDir(file.parentFile)
+                commandLine(clang.get().asFile, "-c", file.name, "-o", obj, "-std=c11", "-O2", "-fPIC",
+                    "-D_POSIX_C_SOURCE=200809L", "-I$headers/include", "-I$headers/library")
             }
             obj.name
         }
@@ -138,6 +141,7 @@ val compileTransport = tasks.register<CompileTransport>("compileTransport") {
 
 kotlin {
     androidNativeArm64 {
+        compilerOptions.freeCompilerArgs.add("-Xklib-relative-path-base=$projectDir")
         compilations.getByName("main").cinterops.create("mbedtls") {
             includeDirs(nativeSource.asFile)
             extraOpts("-libraryPath", libDir.get().asFile.absolutePath)
