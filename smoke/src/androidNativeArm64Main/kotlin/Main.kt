@@ -7,6 +7,8 @@ import io.ktor.client.engine.*
 import io.ktor.client.request.*
 import io.ktor.client.statement.*
 import io.ktor.http.*
+import io.ktor.http.content.OutgoingContent
+import io.ktor.utils.io.*
 import kotlinx.coroutines.*
 
 fun main(args: Array<String>) {
@@ -28,8 +30,23 @@ fun main(args: Array<String>) {
                 check(client.post("$base/refresh").status == HttpStatusCode.NoContent)
                 val binary = client.get("$base/redirect").body<ByteArray>()
                 check(binary.contentEquals(ByteArray(131072) { it.toByte() }))
+                check(client.head("$base/binary").contentLength() == binary.size.toLong())
+                val uploads = listOf(
+                    object : OutgoingContent.ReadChannelContent() {
+                        override fun readFrom() = ByteReadChannel(binary)
+                    },
+                    object : OutgoingContent.WriteChannelContent() {
+                        override suspend fun writeTo(channel: ByteWriteChannel) = channel.writeFully(binary)
+                    },
+                )
+                for (upload in uploads) {
+                    check(client.post("$base/upload") { setBody(upload) }.status == HttpStatusCode.NoContent)
+                }
+                coroutineScope {
+                    List(6) { i -> async { check(client.get("$base/id/$i").bodyAsText() == "$i") } }.awaitAll()
+                }
                 check(client.get(secure).bodyAsText() == "secure")
-                println("HTTP, JSON, headers, empty POST, redirect, binary, HTTPS OK")
+                println("HTTP, JSON, headers, empty POST, redirect, binary, HEAD, uploads, concurrency, HTTPS OK")
             }
             HttpClient(MbedTls) {
                 install(HttpTimeout)
@@ -38,12 +55,24 @@ fun main(args: Array<String>) {
                     client.get("$base/stall") { timeout { socketTimeoutMillis = 300 } }
                 }.exceptionOrNull()
                 check(timeout is SocketTimeoutException) { "Unexpected timeout: $timeout" }
+                val handshake = runCatching {
+                    client.get(args[3]) { timeout { socketTimeoutMillis = 300 } }
+                }.exceptionOrNull()
+                check(handshake is SocketTimeoutException) { "Unexpected TLS handshake failure: $handshake" }
                 check(runCatching { client.get("$base/truncated").bodyAsText() }.isFailure)
-                println("Read timeout and truncated response rejected")
+                println("TLS handshake timeout, read timeout and truncated response rejected")
             }
-            HttpClient { engine { proxy = ProxyBuilder.http(base) } }.use { client ->
+            val proxyUrl = base.replace("http://", "http://user:pass@")
+            HttpClient { engine { proxy = ProxyBuilder.http(proxyUrl) } }.use { client ->
+                check(client.get("http://example.invalid:8123/file?a=1").bodyAsText() == "proxied")
                 check(client.get(secure).bodyAsText() == "secure")
-                println("HTTPS via HTTP proxy OK")
+                println("HTTP and HTTPS via authenticated HTTP proxy OK")
+            }
+        }
+        "explicit" -> runBlocking {
+            HttpClient(MbedTls) { engine { caBundlePath = args[2] } }.use { client ->
+                check(client.get(args[1]).bodyAsText() == "secure")
+                println("Explicit CA bundle OK")
             }
         }
         "untrusted" -> runBlocking {
@@ -53,6 +82,6 @@ fun main(args: Array<String>) {
                 println("Untrusted certificate rejected")
             }
         }
-        else -> error("Expected http or untrusted")
+        else -> error("Expected http, explicit or untrusted")
     }
 }

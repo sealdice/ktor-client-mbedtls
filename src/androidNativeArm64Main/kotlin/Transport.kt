@@ -26,6 +26,7 @@ internal class Transport(private val request: HttpRequestData) {
     fun close() = transport_free(handle)
 
     private fun checkResult(result: Int) {
+        if (result == TRANSPORT_TIMEOUT) throw SocketTimeoutException(request)
         if (result < 0) throw IOException(transport_error(handle)?.toKString() ?: "Transport error")
     }
 
@@ -51,12 +52,15 @@ internal class Transport(private val request: HttpRequestData) {
         val start = TimeSource.Monotonic.markNow()
         while (true) {
             currentCoroutineContext().ensureActive()
-            val size = bytes.usePinned { transport_read(handle, it.addressOf(0), bytes.size.convert()) }
+            val remaining = if (timeout == 0) Long.MAX_VALUE else timeout - start.elapsedNow().inWholeMilliseconds
+            if (remaining <= 0) throw SocketTimeoutException(request)
+            val size = bytes.usePinned {
+                transport_read(handle, it.addressOf(0), bytes.size.convert(), minOf(200L, remaining).toInt())
+            }
             if (size != TRANSPORT_WAIT) {
                 checkResult(size)
                 return size
             }
-            if (timeout > 0 && start.elapsedNow().inWholeMilliseconds >= timeout) throw SocketTimeoutException(request)
         }
     }
 

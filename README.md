@@ -62,6 +62,8 @@ python3 smoke/test_android.py smoke/build/bin/androidNativeArm64/debugExecutable
 
 测试时不指定 `smokeRepo` 会直接依赖源码项目。不指定 `stagingDir` 时写入 `build/repository`。请保留整个 Maven 目录，尤其是 Gradle `.module` 文件与 CInterop KLIB。消费方无需 C 编译步骤。也可使用 `publishToMavenLocal`。
 
+向支持 Maven PUT 的 HTTPS 仓库发布时，可将 `stagingDir` 设为仓库部署地址。启用基本认证时，通过 CI 密钥注入 `ORG_GRADLE_PROJECT_stagingUsername` 和 `ORG_GRADLE_PROJECT_stagingPassword`。发布账号需要写权限。发行前请确认组织拥有所选的 Maven 命名空间。此配置没有部署 Maven Central 的签名和审核流程。
+
 测试依赖 Python 3 和 OpenSSL。可在能直接运行该二进制的 Android 环境省略 `--runner`。在 Linux 下传入独立的可执行包装脚本，首参数为 ARM64 程序的绝对路径，后续为程序参数。该脚本需要与 Python 测试共享回环网络和文件系统。例如已准备 Android 9 ARM64 的 `system/bin/linker64` 和 `system/lib64` 时，可使用下列脚本。
 
 ```sh
@@ -69,7 +71,7 @@ python3 smoke/test_android.py smoke/build/bin/androidNativeArm64/debugExecutable
 exec qemu-aarch64 -L "$ANDROID_SYSROOT" -E LD_LIBRARY_PATH="$ANDROID_SYSROOT/system/lib64" "$@"
 ```
 
-测试仅使用本机 HTTP、HTTPS 和代理服务。会将程序复制到临时目录并生成临时证书，验证默认引擎发现、证书拒绝和信任、JSON、重复响应头、空 POST、临时状态码、重定向、分块传输、超时和截断处理。
+测试仅使用本机 HTTP、HTTPS 和代理服务。会将程序复制到临时目录并生成临时证书，验证默认引擎发现、证书链和主机名校验、CA 覆盖、JSON、重复响应头、空 POST、HEAD、临时状态码、重定向、分块传输、两种通道上传、并发、带认证的代理、TLS 握手超时、读取超时和截断处理。
 
 ## 依赖与许可
 

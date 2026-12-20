@@ -59,6 +59,7 @@ const char *transport_error(transport *io) {
 }
 
 static int fail(transport *io, int code) {
+    if (code == MBEDTLS_ERR_SSL_TIMEOUT) return TRANSPORT_TIMEOUT;
     mbedtls_strerror(code, io->error, sizeof(io->error));
     return -1;
 }
@@ -126,7 +127,18 @@ static int send_bytes(void *context, const unsigned char *data, size_t size) {
     ssize_t count = send(fd, data, size, MSG_NOSIGNAL);
     if (count >= 0) return (int) count;
     if (errno == EINTR) return MBEDTLS_ERR_SSL_WANT_WRITE;
+    if (errno == EAGAIN || errno == EWOULDBLOCK) return MBEDTLS_ERR_SSL_TIMEOUT;
     return MBEDTLS_ERR_NET_SEND_FAILED;
+}
+
+// The sockets are blocking. EAGAIN here means SO_RCVTIMEO expired, including during a handshake.
+static int receive_bytes(void *context, unsigned char *data, size_t size) {
+    int fd = ((mbedtls_net_context *) context)->fd;
+    ssize_t count = recv(fd, data, size, 0);
+    if (count >= 0) return (int) count;
+    if (errno == EINTR) return MBEDTLS_ERR_SSL_WANT_READ;
+    if (errno == EAGAIN || errno == EWOULDBLOCK) return MBEDTLS_ERR_SSL_TIMEOUT;
+    return MBEDTLS_ERR_NET_RECV_FAILED;
 }
 
 int transport_tls(transport *io, const char *host, const char *ca_path) {
@@ -146,7 +158,7 @@ int transport_tls(transport *io, const char *host, const char *ca_path) {
     if (rc) return fail(io, rc);
     rc = mbedtls_ssl_set_hostname(&io->ssl, host);
     if (rc) return fail(io, rc);
-    mbedtls_ssl_set_bio(&io->ssl, &io->net, send_bytes, mbedtls_net_recv, NULL);
+    mbedtls_ssl_set_bio(&io->ssl, &io->net, send_bytes, receive_bytes, NULL);
     do {
         rc = mbedtls_ssl_handshake(&io->ssl);
     } while (rc == MBEDTLS_ERR_SSL_WANT_READ || rc == MBEDTLS_ERR_SSL_WANT_WRITE);
@@ -169,17 +181,18 @@ int transport_write(transport *io, const void *data, size_t length) {
     return 0;
 }
 
-int transport_read(transport *io, void *data, size_t length) {
+int transport_read(transport *io, void *data, size_t length, int wait_ms) {
     // Revisit cancellation while waiting for a peer. TLS may already have buffered records.
     if (!io->tls || !mbedtls_ssl_check_pending(&io->ssl)) {
-        int ready = mbedtls_net_poll(&io->net, MBEDTLS_NET_POLL_READ, 200);
-        if (ready < 0) return fail(io, ready);
-        if (!ready) return TRANSPORT_WAIT;
+        struct pollfd pfd = { .fd = io->net.fd, .events = POLLIN };
+        int ready = poll(&pfd, 1, wait_ms);
+        if (!ready || (ready < 0 && errno == EINTR)) return TRANSPORT_WAIT;
+        if (ready < 0) return fail(io, MBEDTLS_ERR_NET_POLL_FAILED);
     }
     int rc;
     do {
         rc = io->tls ? mbedtls_ssl_read(&io->ssl, data, length)
-                     : mbedtls_net_recv(&io->net, data, length);
+                     : receive_bytes(&io->net, data, length);
     } while (rc == MBEDTLS_ERR_SSL_WANT_READ || rc == MBEDTLS_ERR_SSL_WANT_WRITE);
     if (rc == MBEDTLS_ERR_SSL_PEER_CLOSE_NOTIFY) return 0;
     return rc < 0 ? fail(io, rc) : rc;

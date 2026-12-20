@@ -10,9 +10,24 @@ group = "io.github.sealdice"
 version = "0.1.0"
 
 publishing {
+    publications.withType<MavenPublication>().configureEach {
+        pom {
+            name.set("ktor-client-mbedtls")
+            description.set("Ktor HTTP/1.1 client engine for Kotlin/Native Android ARM64, backed by Mbed TLS")
+            licenses {
+                license {
+                    name.set("GNU General Public License v3.0")
+                    url.set("https://www.gnu.org/licenses/gpl-3.0.html")
+                }
+            }
+        }
+    }
     repositories.maven {
         name = "staging"
         url = uri(providers.gradleProperty("stagingDir").orElse("build/repository").get())
+        if (url.scheme == "https" && providers.gradleProperty("stagingUsername").isPresent) {
+            credentials(PasswordCredentials::class)
+        }
     }
 }
 

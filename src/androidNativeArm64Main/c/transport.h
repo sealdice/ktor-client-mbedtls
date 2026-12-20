@@ -11,5 +11,5 @@ int transport_write(transport *io, const void *data, size_t length);
 // Negative results distinguish I/O failure from a cancelled/expired wait.
 #define TRANSPORT_WAIT (-2)
 #define TRANSPORT_TIMEOUT (-3)
-int transport_read(transport *io, void *data, size_t length);
+int transport_read(transport *io, void *data, size_t length, int wait_ms);
 void transport_free(transport *io);
