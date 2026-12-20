@@ -1,0 +1,4 @@
+package = io.github.sealdice.transport
+headers = transport.h
+headerFilter = transport.h
+staticLibraries = libtransport.a
