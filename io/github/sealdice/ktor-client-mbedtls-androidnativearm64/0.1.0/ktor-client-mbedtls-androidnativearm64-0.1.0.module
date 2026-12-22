@@ -1,0 +1,95 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "url": "../../ktor-client-mbedtls/0.1.0/ktor-client-mbedtls-0.1.0.module",
+    "group": "io.github.sealdice",
+    "module": "ktor-client-mbedtls",
+    "version": "0.1.0",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.6.1"
+    }
+  },
+  "variants": [
+    {
+      "name": "androidNativeArm64ApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-api",
+        "org.jetbrains.kotlin.native.target": "android_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "dependencies": [
+        {
+          "group": "io.ktor",
+          "module": "ktor-client-core",
+          "version": {
+            "requires": "3.5.2"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.10"
+          }
+        },
+        {
+          "group": "io.ktor",
+          "module": "ktor-http-cio",
+          "version": {
+            "requires": "3.5.2"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "ktor-client-mbedtls-androidNativeArm64Main-0.1.0.klib",
+          "url": "ktor-client-mbedtls-androidnativearm64-0.1.0.klib",
+          "size": 29561,
+          "sha512": "4ce5da38c383c4918ee91d2789f4ef781839892ceee899b4f15a6b5cb1d6b16262a2a1db2beef22367083c6790147ad810a5da2347abaf000db0ab19940bbc2e",
+          "sha256": "027f9c0d5ad7759ca7aaa6cd7c00e28f9718c4dd3dab0281b4c3e4d6f0689394",
+          "sha1": "3760c7fbab188ab9f0f8386976186936bc709802",
+          "md5": "b373c97ea6238dbc8ee2672883d9eb5c"
+        },
+        {
+          "name": "ktor-client-mbedtls-androidNativeArm64Cinterop-mbedtlsMain-0.1.0.klib",
+          "url": "ktor-client-mbedtls-androidnativearm64-0.1.0-cinterop-mbedtls.klib",
+          "size": 623691,
+          "sha512": "98b58a02e276fed0a23dee64fcc8a5b6e9f242ab45763a570261c14a4461f1cb6b073d880cd28d0a09c22c64e93ca03eed47a45125e93530ccc69bef8690d1fa",
+          "sha256": "7ad5d0445cf40995b39370c12774bde6effa14fdfd77258f9e6f0749f951b46e",
+          "sha1": "9422e085fac73a62a15670c801a01e25c797b594",
+          "md5": "a925d80e24d8ecaf243ddd8eee7f81b9"
+        }
+      ]
+    },
+    {
+      "name": "androidNativeArm64SourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.native.target": "android_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "files": [
+        {
+          "name": "ktor-client-mbedtls-androidnativearm64-0.1.0-sources.jar",
+          "url": "ktor-client-mbedtls-androidnativearm64-0.1.0-sources.jar",
+          "size": 36471,
+          "sha512": "20256a7d282588e2fb9a17f38b7ba191c66d40b9e97995fa83cc58ea82e3b3208b06bcbe3355b0190415401a1ef6b15dfdf5576b6feed8448717820e06d94bb4",
+          "sha256": "d180195599a4b2ec5285721cb24be65b178be63ae8b4a4e5058ee89eb58d42de",
+          "sha1": "2f178c80a9f7e18b4ccfce836aff6bd12fd7f020",
+          "md5": "98c17561429a192061f5eb8d2be8b383"
+        }
+      ]
+    }
+  ]
+}

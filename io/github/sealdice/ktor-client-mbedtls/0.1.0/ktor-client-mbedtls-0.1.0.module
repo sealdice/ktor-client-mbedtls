@@ -1,0 +1,103 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "io.github.sealdice",
+    "module": "ktor-client-mbedtls",
+    "version": "0.1.0",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.6.1"
+    }
+  },
+  "variants": [
+    {
+      "name": "metadataApiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-metadata",
+        "org.jetbrains.kotlin.platform.type": "common"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.10"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "ktor-client-mbedtls-metadata-0.1.0.jar",
+          "url": "ktor-client-mbedtls-0.1.0.jar",
+          "size": 673,
+          "sha512": "d33f0620c7865ae06eaa7c0a2ca57720b2b4650ca2c4ca3899a0a1a362122ea8bd131b099a3394432a6e8328361b7ff2a89766a565de6e6ac8daf89937f7099f",
+          "sha256": "39f058ca050491b5efcbeb4993699d689c8cc52fc692aa5fb6b75efbec309676",
+          "sha1": "469431f6fe15c37757bbed2373e7e96f83c6dc0c",
+          "md5": "526676451734f944fe6aa69e5040d7b7"
+        }
+      ]
+    },
+    {
+      "name": "metadataSourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.platform.type": "common"
+      },
+      "files": [
+        {
+          "name": "ktor-client-mbedtls-kotlin-0.1.0-sources.jar",
+          "url": "ktor-client-mbedtls-0.1.0-sources.jar",
+          "size": 261,
+          "sha512": "1487e5a20c9e4d74f298e07c42e96a61be11b7a768c3fbc199ee138cd68e1fc2267d1cfe3f11f288acc05df755315344d052cc5f6f751f126ab4fe1caa5125ea",
+          "sha256": "c6deada2fac53b8ea6523dbda77597b128006674616f140f04df23264c6d1aa3",
+          "sha1": "2ad14aed781c4a73ed4dbb421966d408a0a06686",
+          "md5": "f43436d6bec321290f6af228ad602604"
+        }
+      ]
+    },
+    {
+      "name": "androidNativeArm64ApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-api",
+        "org.jetbrains.kotlin.native.target": "android_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../ktor-client-mbedtls-androidnativearm64/0.1.0/ktor-client-mbedtls-androidnativearm64-0.1.0.module",
+        "group": "io.github.sealdice",
+        "module": "ktor-client-mbedtls-androidnativearm64",
+        "version": "0.1.0"
+      }
+    },
+    {
+      "name": "androidNativeArm64SourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.native.target": "android_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../ktor-client-mbedtls-androidnativearm64/0.1.0/ktor-client-mbedtls-androidnativearm64-0.1.0.module",
+        "group": "io.github.sealdice",
+        "module": "ktor-client-mbedtls-androidnativearm64",
+        "version": "0.1.0"
+      }
+    }
+  ]
+}
