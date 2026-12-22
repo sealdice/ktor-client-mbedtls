@@ -4,18 +4,23 @@
 
 ## 接入
 
-先把 Maven 仓库添加到消费者的 `settings.gradle.kts` 中。下面使用本地目录，版本 `0.1.0` 目前没有公开发布。
+版本 `0.1.0` 通过公开的 [Maven 分支](https://github.com/sealdice/ktor-client-mbedtls/tree/maven) 分发。将下列仓库配置合并到消费项目的 `settings.gradle.kts` 中。URL 固定到对应的产物提交，无需 GitHub 令牌。
 
 ```kotlin
 dependencyResolutionManagement {
     repositories {
-        maven("../native-repo") { content { includeGroup("io.github.sealdice") } }
         mavenCentral()
+        maven("https://raw.githubusercontent.com/sealdice/ktor-client-mbedtls/5a7d4c094b1e6c8b3b0ab36ced070b8e8b3205a7/") {
+            content {
+                includeModule("io.github.sealdice", "ktor-client-mbedtls")
+                includeModule("io.github.sealdice", "ktor-client-mbedtls-androidnativearm64")
+            }
+        }
     }
 }
 ```
 
-仅在目标源集声明引擎。公共代码可以继续依赖 `io.ktor:ktor-client-core`。
+仅在 Kotlin/Native 的 Android ARM64 源集声明引擎。若已声明 `androidNativeArm64()`，直接加入依赖即可。公共代码使用 `HttpClient` 时，继续在 `commonMain` 中依赖 `io.ktor:ktor-client-core`。
 
 ```kotlin
 kotlin {
@@ -72,6 +77,10 @@ exec qemu-aarch64 -L "$ANDROID_SYSROOT" -E LD_LIBRARY_PATH="$ANDROID_SYSROOT/sys
 ```
 
 测试仅使用本机 HTTP、HTTPS 和代理服务。会将程序复制到临时目录并生成临时证书，验证默认引擎发现、证书链和主机名校验、CA 覆盖、JSON、重复响应头、空 POST、HEAD、临时状态码、重定向、分块传输、两种通道上传、并发、带认证的代理、TLS 握手超时、读取超时和截断处理。
+
+## 维护与发布
+
+发布新版本、验证 Maven 仓库及更新接入地址的步骤见 [RELEASING.md](RELEASING.md)。
 
 ## 依赖与许可
 
